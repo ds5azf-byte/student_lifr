@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>학생생활지도 - 학생 개인별 누계표</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <h1>📘 학생생활지도 <span class="sub">학생 개인별 누계표</span></h1>
+    <div class="header-actions">
+      <button id="btnExport" class="btn btn-ghost" title="전체 데이터를 파일로 백업">⬇ 백업</button>
+      <button id="btnImport" class="btn btn-ghost" title="백업 파일 불러오기">⬆ 복원</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 학생 목록 사이드바 -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <h2>학생 목록</h2>
+      <span id="studentCount" class="count-badge">0명</span>
+    </div>
+    <div class="student-add">
+      <input type="text" id="newStudentName" placeholder="이름" maxlength="20" />
+      <input type="text" id="newStudentNo" placeholder="번호" maxlength="6" class="no-input" />
+      <button id="btnAddStudent" class="btn btn-primary">추가</button>
+    </div>
+    <input type="search" id="studentSearch" placeholder="🔍 이름/번호 검색" class="student-search" />
+    <ul id="studentList" class="student-list"></ul>
+  </aside>
+
+  <!-- 상세 영역 -->
+  <section class="content">
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">👈</div>
+      <p>왼쪽에서 학생을 추가하거나 선택하세요.</p>
+    </div>
+
+    <div id="studentDetail" class="student-detail" hidden>
+      <div class="detail-head">
+        <div>
+          <h2 id="detailName">학생 이름</h2>
+          <p id="detailMeta" class="detail-meta"></p>
+        </div>
+        <div class="detail-head-actions">
+          <button id="btnRenameStudent" class="btn btn-ghost">✎ 정보수정</button>
+          <button id="btnDeleteStudent" class="btn btn-danger">🗑 학생삭제</button>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabNav">
+        <button class="tab active" data-tab="attendance">1. 출결</button>
+        <button class="tab" data-tab="subject">2. 교과별</button>
+        <button class="tab" data-tab="behavior">3. 문제행동</button>
+        <button class="tab" data-tab="peer">4. 교우관계</button>
+        <button class="tab" data-tab="family">5. 가정환경</button>
+        <button class="tab" data-tab="academic">6. 학업현황</button>
+        <button class="tab" data-tab="etc">7. 기타</button>
+      </nav>
+
+      <div class="tab-panels">
+        <!-- 1. 출결 -->
+        <div class="tab-panel active" data-panel="attendance">
+          <div class="panel-summary" id="attSummary"></div>
+          <form id="attForm" class="inline-form">
+            <input type="date" id="attDate" required />
+            <select id="attType" required>
+              <option value="출석">출석</option>
+              <option value="지각">지각</option>
+              <option value="조퇴">조퇴</option>
+              <option value="병지각">병지각</option>
+              <option value="병조퇴">병조퇴</option>
+              <option value="결과">결과</option>
+              <option value="결석">결석</option>
+            </select>
+            <input type="text" id="attNote" placeholder="사유/비고" />
+            <button type="submit" class="btn btn-primary">입력</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="attTable">
+              <thead>
+                <tr><th>일자</th><th>구분</th><th>사유/비고</th><th class="col-act">관리</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. 교과별 -->
+        <div class="tab-panel" data-panel="subject">
+          <div class="panel-summary" id="subjSummary"></div>
+          <form id="subjForm" class="inline-form">
+            <input type="date" id="subjDate" required />
+            <input type="text" id="subjName" placeholder="교과명 (예: 수학)" required />
+            <select id="subjType" required>
+              <option value="출석">출석</option>
+              <option value="지각">지각</option>
+              <option value="조퇴">조퇴</option>
+              <option value="결과">결과</option>
+              <option value="결석">결석</option>
+            </select>
+            <input type="text" id="subjNote" placeholder="비고" />
+            <button type="submit" class="btn btn-primary">입력</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="subjTable">
+              <thead>
+                <tr><th>일자</th><th>교과</th><th>출결</th><th>비고</th><th class="col-act">관리</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. 문제행동 -->
+        <div class="tab-panel" data-panel="behavior">
+          <div class="panel-summary" id="behSummary"></div>
+          <form id="behForm" class="inline-form">
+            <input type="date" id="behDate" required />
+            <select id="behType" required>
+              <option value="교칙위반">교칙위반</option>
+              <option value="학교폭력">학교폭력</option>
+              <option value="교권침해">교권침해</option>
+              <option value="기타">기타</option>
+            </select>
+            <input type="text" id="behContent" placeholder="내용" required class="grow" />
+            <input type="text" id="behAction" placeholder="조치사항" />
+            <button type="submit" class="btn btn-primary">입력</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="behTable">
+              <thead>
+                <tr><th>일자</th><th>유형</th><th>내용</th><th>조치사항</th><th class="col-act">관리</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. 교우관계 -->
+        <div class="tab-panel" data-panel="peer">
+          <form id="peerForm" class="inline-form">
+            <input type="date" id="peerDate" required />
+            <select id="peerType">
+              <option value="친한친구">친한친구</option>
+              <option value="갈등관계">갈등관계</option>
+              <option value="소속모둠">소속모둠</option>
+              <option value="관찰사항">관찰사항</option>
+            </select>
+            <input type="text" id="peerContent" placeholder="내용 (관련 학생, 상황 등)" required class="grow" />
+            <button type="submit" class="btn btn-primary">입력</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="peerTable">
+              <thead>
+                <tr><th>일자</th><th>구분</th><th>내용</th><th class="col-act">관리</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5. 가정환경 -->
+        <div class="tab-panel" data-panel="family">
+          <form id="familyForm" class="field-form">
+            <div class="field-grid">
+              <label>부(父)<input type="text" id="famFather" placeholder="성명 / 연락처 / 직업" /></label>
+              <label>모(母)<input type="text" id="famMother" placeholder="성명 / 연락처 / 직업" /></label>
+              <label>형제/자매<input type="text" id="famSiblings" placeholder="예: 형 1, 여동생 1" /></label>
+              <label>생활근거지<input type="text" id="famResidence" placeholder="주소 / 거주형태" /></label>
+              <label>보호자<input type="text" id="famGuardian" placeholder="주 보호자" /></label>
+              <label>비상연락처<input type="text" id="famEmergency" placeholder="긴급 연락처" /></label>
+              <label class="full">특이사항<textarea id="famNote" rows="3" placeholder="가정환경 관련 특이사항"></textarea></label>
+            </div>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </form>
+        </div>
+
+        <!-- 6. 학업현황 -->
+        <div class="tab-panel" data-panel="academic">
+          <form id="academicForm" class="field-form">
+            <div class="field-grid">
+              <label>진로희망(학생)<input type="text" id="acaCareerStudent" placeholder="희망 진로/직업" /></label>
+              <label>진로희망(학부모)<input type="text" id="acaCareerParent" placeholder="학부모 희망" /></label>
+              <label>희망 진학<input type="text" id="acaSchool" placeholder="희망 상급학교/학과" /></label>
+              <label>강점 과목<input type="text" id="acaStrong" placeholder="예: 수학, 과학" /></label>
+              <label>보완 과목<input type="text" id="acaWeak" placeholder="예: 영어" /></label>
+              <label>학업 태도<input type="text" id="acaAttitude" placeholder="수업 참여도 등" /></label>
+              <label class="full">특이사항 / 상담내용<textarea id="acaNote" rows="3" placeholder="학업 관련 상담 및 특이사항"></textarea></label>
+            </div>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </form>
+        </div>
+
+        <!-- 7. 기타 -->
+        <div class="tab-panel" data-panel="etc">
+          <form id="etcForm" class="inline-form">
+            <input type="date" id="etcDate" required />
+            <input type="text" id="etcTitle" placeholder="제목/구분" />
+            <input type="text" id="etcContent" placeholder="기록 내용" required class="grow" />
+            <button type="submit" class="btn btn-primary">입력</button>
+          </form>
+          <div class="table-wrap">
+            <table class="data-table" id="etcTable">
+              <thead>
+                <tr><th>일자</th><th>제목</th><th>내용</th><th class="col-act">관리</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 편집 모달 -->
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">수정</h3>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn btn-ghost">취소</button>
+      <button id="modalSave" class="btn btn-primary">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

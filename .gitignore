@@ -1,0 +1,10 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# 로컬 백업 파일
+학생생활지도_백업_*.json
+*.local.json
