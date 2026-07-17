@@ -33,6 +33,9 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          # Pages가 꺼져 있으면 워크플로에서 자동으로 활성화(수동 설정 불필요)
+          enablement: true
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
